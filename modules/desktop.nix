@@ -32,7 +32,6 @@ lib.mkIf settings.desktop {
 
   environment.systemPackages = with pkgs; [
     firefox
-    chromium
     vscode
     ghostty
     gnome-tweaks

@@ -14,9 +14,11 @@ A flake-based, reproducible NixOS setup for software development.
 | **CLI** | ripgrep, fd, bat, eza, zoxide, fzf, btop, dust, duf, procs, jq, yq, httpie, xh, tldr, tmux, neovim, helix |
 | **Languages** | Node 22 + pnpm + bun, Python 3 + uv, Go, Rust (rustup), JDK 21, gcc/make/cmake/just |
 | **Nix workflow** | flakes, direnv + nix-direnv (`use flake`), nix-ld for prebuilt binaries, weekly GC |
-| **Cloud / infra** | terraform, AWS / GCP / Azure CLIs, sops, age |
+| **Cloud / infra** | OpenTofu (`tofu`), AWS / GCP / Azure CLIs, sops, age |
+| **Browsers & E2E** | Google Chrome, Chromium, chromedriver, Playwright CLI with Nix-built browsers (`PLAYWRIGHT_BROWSERS_PATH` preset) |
+| **AI coding agents** | Claude Code (`claude`), Codex (`codex`) |
 | **Shell** | zsh with autosuggestions, syntax highlighting, starship prompt, aliases |
-| **Desktop** (optional) | GNOME, PipeWire, VS Code, Ghostty, Firefox, Chromium, DBeaver, Bruno, Nerd Fonts |
+| **Desktop** (optional) | GNOME, PipeWire, VS Code, Ghostty, Firefox, DBeaver, Bruno, Nerd Fonts |
 | **Security** | firewall on, SSH key-only (no root), fail2ban |
 
 ## Layout
@@ -30,7 +32,8 @@ modules/
   users.nix                  # your user and groups (docker, wheel…)
   desktop.nix                # GNOME + GUI apps (skipped when desktop = false)
   docker.nix                 # Docker, Kubernetes tooling, libvirt
-  dev-tools.nix              # git, pre-commit, CLI tools, languages, cloud CLIs
+  dev-tools.nix              # git, pre-commit, CLI tools, languages, cloud CLIs, AI agents
+  browser-testing.nix        # Chrome, Chromium, Playwright with Nix-provided browsers
   shell.nix                  # zsh as default shell
   security.nix               # firewall, ssh, fail2ban
 home/default.nix             # home-manager dotfiles: git, zsh, starship, tmux, fzf…
@@ -65,6 +68,10 @@ nix fmt          # format all .nix files
 ```
 
 Per-project environments: add a `flake.nix` with a `devShell` and an `.envrc` containing `use flake`, then `direnv allow`.
+
+Playwright: browsers come from Nix, so keep your project's `@playwright/test` (npm) on the same version as nixpkgs' `playwright-driver` (check with `playwright --version`). `npx playwright install` is not needed.
+
+Claude Code and Codex are installed by Nix, so their built-in self-updaters can't replace them: run `update` to get newer versions.
 
 Rolling back: pick an older generation in the boot menu, or `sudo nixos-rebuild switch --rollback`.
 

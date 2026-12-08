@@ -6,6 +6,7 @@ _: {
     ../../modules/desktop.nix
     ../../modules/docker.nix
     ../../modules/dev-tools.nix
+    ../../modules/browser-testing.nix
     ../../modules/shell.nix
     ../../modules/security.nix
   ];

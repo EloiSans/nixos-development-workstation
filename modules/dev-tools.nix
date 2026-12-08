@@ -85,6 +85,10 @@
     rustup
     jdk21
 
+    # ── AI coding agents (from nixpkgs-unstable: they release often) ──
+    unstable.claude-code # `claude`
+    unstable.codex # `codex`
+
     # ── Linters / formatters ─────────────────────────────────────
     shellcheck
     shfmt
@@ -94,7 +98,7 @@
     yamllint
 
     # ── Cloud / infra ────────────────────────────────────────────
-    terraform
+    opentofu # `tofu`, open-source Terraform fork
     awscli2
     google-cloud-sdk
     azure-cli
