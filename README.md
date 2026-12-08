@@ -18,7 +18,8 @@ A flake-based, reproducible NixOS setup for software development.
 | **Browsers & E2E** | Google Chrome, Chromium, chromedriver, Playwright CLI with Nix-built browsers (`PLAYWRIGHT_BROWSERS_PATH` preset) |
 | **AI coding agents** | Claude Code (`claude`), Codex (`codex`) |
 | **Shell** | zsh with autosuggestions, syntax highlighting, starship prompt, aliases |
-| **Desktop** (optional) | GNOME, PipeWire, VS Code, Ghostty, Firefox, DBeaver, Bruno, Nerd Fonts |
+| **VS Code** (with desktop) | ~40 extensions declared in [`home/vscode.nix`](home/vscode.nix): Nix, GitLens, GitHub/GitLab, Dev Containers, Remote SSH, Kubernetes, ESLint/Prettier, Python/Ruff, Go, Rust, Java, Playwright, OpenTofu, Claude Code, Codex…; telemetry off, format on save |
+| **Desktop** (optional) | GNOME, PipeWire, Ghostty, Firefox, DBeaver, Bruno, Nerd Fonts |
 | **Security** | firewall on, SSH key-only (no root), fail2ban |
 
 ## Layout
@@ -37,6 +38,7 @@ modules/
   shell.nix                  # zsh as default shell
   security.nix               # firewall, ssh, fail2ban
 home/default.nix             # home-manager dotfiles: git, zsh, starship, tmux, fzf…
+home/vscode.nix              # VS Code extensions and settings
 ```
 
 ## Install

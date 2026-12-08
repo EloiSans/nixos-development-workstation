@@ -32,7 +32,6 @@ lib.mkIf settings.desktop {
 
   environment.systemPackages = with pkgs; [
     firefox
-    vscode
     ghostty
     gnome-tweaks
     dbeaver-bin

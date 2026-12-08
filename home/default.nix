@@ -1,6 +1,8 @@
 # Per-user configuration (dotfiles) managed by home-manager.
 { settings, ... }:
 {
+  imports = [ ./vscode.nix ];
+
   home.username = settings.username;
   home.homeDirectory = "/home/${settings.username}";
   home.stateVersion = "26.11";

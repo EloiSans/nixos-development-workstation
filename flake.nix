@@ -5,6 +5,12 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+    # Every VS Code Marketplace / Open VSX extension, refreshed daily.
+    nix-vscode-extensions = {
+      url = "github:nix-community/nix-vscode-extensions";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -17,6 +23,7 @@
       nixpkgs,
       nixpkgs-unstable,
       home-manager,
+      nix-vscode-extensions,
       ...
     }:
     let
@@ -38,7 +45,12 @@
         inherit system;
         specialArgs = { inherit settings; };
         modules = [
-          { nixpkgs.overlays = [ unstableOverlay ]; }
+          {
+            nixpkgs.overlays = [
+              unstableOverlay
+              nix-vscode-extensions.overlays.default
+            ];
+          }
           ./hosts/workstation
           home-manager.nixosModules.home-manager
           {
