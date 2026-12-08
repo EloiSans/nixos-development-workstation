@@ -1,0 +1,71 @@
+# NixOS development workstation
+
+A flake-based, reproducible NixOS setup for software development.
+
+## What you get
+
+| Area | Included |
+|---|---|
+| **Containers** | Docker (BuildKit, weekly auto-prune, log rotation), Compose, Buildx, ARM emulation via binfmt, lazydocker, dive, hadolint, kubectl, helm, k9s, kind, libvirt |
+| **Git** | git + LFS, gh, glab, lazygit, delta, git-crypt, gitleaks, commitizen, sane defaults & aliases |
+| **pre-commit** | `pre-commit` installed system-wide; every `git clone`/`git init` gets a hook that runs it automatically when the repo has a `.pre-commit-config.yaml` |
+| **CLI** | ripgrep, fd, bat, eza, zoxide, fzf, btop, dust, duf, procs, jq, yq, httpie, xh, tldr, tmux, neovim, helix |
+| **Languages** | Node 22 + pnpm + bun, Python 3 + uv, Go, Rust (rustup), JDK 21, gcc/make/cmake/just |
+| **Nix workflow** | flakes, direnv + nix-direnv (`use flake`), nix-ld for prebuilt binaries, weekly GC |
+| **Cloud / infra** | terraform, AWS / GCP / Azure CLIs, sops, age |
+| **Shell** | zsh with autosuggestions, syntax highlighting, starship prompt, aliases |
+| **Desktop** (optional) | GNOME, PipeWire, VS Code, Ghostty, Firefox, Chromium, DBeaver, Bruno, Nerd Fonts |
+| **Security** | firewall on, SSH key-only (no root), fail2ban |
+
+## Layout
+
+```
+flake.nix                    # inputs (nixos-26.11, home-manager) and outputs
+settings.nix                 # ← your username, git identity, locale, desktop on/off
+hosts/workstation/           # machine: bootloader + hardware-configuration.nix
+modules/
+  base.nix                   # nix settings, locale, kernel, GC, nix-ld, inotify limits
+  users.nix                  # your user and groups (docker, wheel…)
+  desktop.nix                # GNOME + GUI apps (skipped when desktop = false)
+  docker.nix                 # Docker, Kubernetes tooling, libvirt
+  dev-tools.nix              # git, pre-commit, CLI tools, languages, cloud CLIs
+  shell.nix                  # zsh as default shell
+  security.nix               # firewall, ssh, fail2ban
+home/default.nix             # home-manager dotfiles: git, zsh, starship, tmux, fzf…
+```
+
+## Install
+
+1. Install NixOS from the [official ISO](https://nixos.org/download/) (the graphical installer is fine).
+2. On the new machine, clone this repo:
+   ```bash
+   nix-shell -p git --run "git clone <this-repo-url> ~/nixos-config"
+   cd ~/nixos-config
+   ```
+3. Replace the placeholder hardware config with the real one:
+   ```bash
+   sudo nixos-generate-config --show-hardware-config > hosts/workstation/hardware-configuration.nix
+   ```
+4. Edit `settings.nix` (username, git name/email, timezone, keyboard, `desktop`).
+5. Build and switch:
+   ```bash
+   sudo nixos-rebuild switch --flake .#workstation
+   ```
+6. Log in as your user, then run `passwd` to replace the initial password.
+
+## Day-to-day
+
+```bash
+rebuild          # apply changes in ~/nixos-config
+update           # bump flake.lock (new package versions) and rebuild
+nix run .#vm     # boot the config in a throwaway QEMU VM to try changes safely
+nix fmt          # format all .nix files
+```
+
+Per-project environments: add a `flake.nix` with a `devShell` and an `.envrc` containing `use flake`, then `direnv allow`.
+
+Rolling back: pick an older generation in the boot menu, or `sudo nixos-rebuild switch --rollback`.
+
+## Working on this repo
+
+`nix develop` (or `direnv allow`) gives you nixfmt, statix, deadnix, nil and installs the pre-commit hooks.
