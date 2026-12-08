@@ -1,5 +1,7 @@
 # NixOS development workstation
 
+[![Check](https://github.com/EloiSans/nixos-development-workstation/actions/workflows/check.yml/badge.svg)](https://github.com/EloiSans/nixos-development-workstation/actions/workflows/check.yml)
+
 A flake-based, reproducible NixOS setup for software development.
 
 ## What you get
@@ -69,3 +71,10 @@ Rolling back: pick an older generation in the boot menu, or `sudo nixos-rebuild 
 ## Working on this repo
 
 `nix develop` (or `direnv allow`) gives you nixfmt, statix, deadnix, nil and installs the pre-commit hooks.
+
+## CI
+
+[`.github/workflows/check.yml`](.github/workflows/check.yml) runs on every push to `main` and on pull requests:
+
+- **Lint**: all pre-commit hooks (whitespace, YAML, private keys, gitleaks, nixfmt, statix, deadnix).
+- **Evaluate**: `nix flake check`, full evaluation of the NixOS system, and a dry-run build that resolves every package in the closure. Its job summary lists what would be built locally.

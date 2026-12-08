@@ -1,0 +1,72 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (pre-commit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ hashFiles('.pre-commit-config.yaml', 'flake.lock') }}
+
+      # Same hooks as locally: whitespace/yaml checks, gitleaks, nixfmt, statix, deadnix.
+      - name: Run pre-commit on all files
+        run: nix develop --command pre-commit run --all-files --show-diff-on-failure
+
+  evaluate:
+    name: Evaluate flake
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: nix flake check
+        run: nix flake check --no-build --show-trace
+
+      - name: Evaluate the NixOS system
+        run: |
+          nix eval --raw \
+            .#nixosConfigurations.workstation.config.system.build.toplevel.drvPath
+          echo
+
+      # Resolves every package in the system closure without downloading it.
+      # Lists anything that is not in cache.nixos.org and would be built from source.
+      - name: Dry-run system build
+        run: |
+          nix build --dry-run \
+            .#nixosConfigurations.workstation.config.system.build.toplevel \
+            2>&1 | tee dry-run.log
+          {
+            echo "### System closure"
+            if grep -q "will be built" dry-run.log; then
+              echo "$(grep -c "\.drv$" dry-run.log) derivations to build locally. Generated config files and package wrappers are expected; the payloads come from the cache. First entries:"
+              echo '```'
+              sed -n '/will be built/,/will be fetched/p' dry-run.log | grep '/nix/store' | head -50
+              echo '```'
+            else
+              echo "Everything is available from the binary cache."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
