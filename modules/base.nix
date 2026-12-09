@@ -32,10 +32,17 @@
         "@wheel"
       ];
     };
-    gc = {
-      automatic = true;
+  };
+
+  # nh: friendlier nixos-rebuild (`nh os switch`) with build progress and a
+  # package diff before activation; also replaces nix.gc for cleanup.
+  programs.nh = {
+    enable = true;
+    flake = "/home/${settings.username}/nixos-config";
+    clean = {
+      enable = true;
       dates = "weekly";
-      options = "--delete-older-than 14d";
+      extraArgs = "--keep-since 14d --keep 5";
     };
   };
 

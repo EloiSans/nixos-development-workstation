@@ -26,6 +26,7 @@
     pre-commit
     commitizen
     gitleaks # secret scanning
+    act # run GitHub Actions workflows locally (uses Docker)
 
     # ── Modern CLI replacements ──────────────────────────────────
     ripgrep # grep
@@ -96,6 +97,10 @@
     nil # Nix language server
     statix
     yamllint
+
+    # ── Nix workflow ─────────────────────────────────────────────
+    nvd # diff packages between system generations
+    nix-output-monitor # `nom build …`: readable build progress
 
     # ── Cloud / infra ────────────────────────────────────────────
     opentofu # `tofu`, open-source Terraform fork

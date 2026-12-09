@@ -103,8 +103,9 @@
       ld = "lazydocker";
       k = "kubectl";
       v = "nvim";
-      rebuild = "sudo nixos-rebuild switch --flake ~/nixos-config#${settings.hostname}";
-      update = "cd ~/nixos-config && nix flake update && rebuild";
+      rebuild = "nh os switch"; # build, show package diff, activate
+      update = "nh os switch --update"; # bump flake.lock, then rebuild
+      cleanup = "nh clean all --keep-since 14d --keep 5";
     };
   };
 
@@ -128,6 +129,23 @@
     enable = true;
     enableZshIntegration = true;
     defaultCommand = "fd --type f --hidden --exclude .git";
+    historyWidget.command = ""; # Ctrl-R belongs to atuin; fzf keeps Ctrl-T / Alt-C
+  };
+
+  # Shell history in a searchable SQLite database (Ctrl-R).
+  # Optional end-to-end-encrypted sync between machines: `atuin register` / `atuin login`.
+  programs.atuin = {
+    enable = true;
+    enableZshIntegration = true;
+    flags = [ "--disable-up-arrow" ]; # keep ↑ as plain previous-command
+    settings = {
+      style = "compact";
+      inline_height = 20;
+      filter_mode_shell_up_key_binding = "session";
+      history_filter = [
+        "^export .*(TOKEN|SECRET|PASSWORD|KEY)="
+      ];
+    };
   };
 
   programs.bat.enable = true;

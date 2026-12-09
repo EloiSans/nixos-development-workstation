@@ -8,19 +8,19 @@ A flake-based, reproducible NixOS setup for software development.
 
 | Area | Included |
 |---|---|
-| **Containers** | Docker (BuildKit, weekly auto-prune, log rotation), Compose, Buildx, ARM emulation via binfmt, lazydocker, dive, hadolint, kubectl, helm, k9s, kind, libvirt |
-| **Git** | git + LFS, gh, glab, lazygit, delta, git-crypt, gitleaks, commitizen, sane defaults & aliases |
+| **Containers** | Docker (BuildKit, weekly auto-prune, log rotation), Compose, Buildx, ARM emulation via binfmt, lazydocker, dive, hadolint, trivy (vulnerability scanning), kubectl, helm, k9s, kind, libvirt |
+| **Git & CI** | git + LFS, act (run GitHub Actions locally), gh, glab, lazygit, delta, git-crypt, gitleaks, commitizen, sane defaults & aliases |
 | **pre-commit** | `pre-commit` installed system-wide; every `git clone`/`git init` gets a hook that runs it automatically when the repo has a `.pre-commit-config.yaml` |
 | **CLI** | ripgrep, fd, bat, eza, zoxide, fzf, btop, dust, duf, procs, jq, yq, httpie, xh, tldr, tmux, neovim, helix |
 | **Languages** | Node 22 + pnpm + bun, Python 3 + uv, Go, Rust (rustup), JDK 21, gcc/make/cmake/just |
-| **Nix workflow** | flakes, direnv + nix-direnv (`use flake`), nix-ld for prebuilt binaries, weekly GC |
+| **Nix workflow** | flakes, nh (`nh os switch` with package diff + weekly cleanup), nvd, nix-output-monitor, direnv + nix-direnv (`use flake`), nix-ld for prebuilt binaries |
 | **Cloud / infra** | OpenTofu (`tofu`), AWS / GCP / Azure CLIs, sops, age |
 | **Browsers & E2E** | Google Chrome, Chromium, chromedriver, Playwright CLI with Nix-built browsers (`PLAYWRIGHT_BROWSERS_PATH` preset) |
 | **AI coding agents** | Claude Code (`claude`), Codex (`codex`) |
-| **Shell** | zsh with autosuggestions, syntax highlighting, starship prompt, aliases |
+| **Shell** | zsh with autosuggestions, syntax highlighting, starship prompt, atuin history (Ctrl-R), aliases |
 | **VS Code** (with desktop) | ~40 extensions declared in [`home/vscode.nix`](home/vscode.nix): Nix, GitLens, GitHub/GitLab, Dev Containers, Remote SSH, Kubernetes, ESLint/Prettier, Python/Ruff, Go, Rust, Java, Playwright, OpenTofu, Claude Code, Codex…; telemetry off, format on save |
 | **Desktop** (optional) | GNOME, PipeWire, Ghostty, Firefox, DBeaver, Bruno, Nerd Fonts |
-| **Security** | firewall on, SSH key-only (no root), fail2ban |
+| **Networking & security** | Tailscale mesh VPN, firewall on, SSH key-only (no root), fail2ban |
 
 ## Layout
 
@@ -59,12 +59,20 @@ home/vscode.nix              # VS Code extensions and settings
    sudo nixos-rebuild switch --flake .#workstation
    ```
 6. Log in as your user, then run `passwd` to replace the initial password.
+7. Optional one-time setup:
+   ```bash
+   sudo tailscale up --operator=$USER   # join your Tailscale network
+   atuin register   # or `atuin login`: encrypted shell-history sync
+   ```
 
 ## Day-to-day
 
 ```bash
-rebuild          # apply changes in ~/nixos-config
+rebuild          # nh os switch: build, show package diff, activate (~/nixos-config)
 update           # bump flake.lock (new package versions) and rebuild
+cleanup          # delete old generations now (also runs weekly)
+act              # run this repo's GitHub Actions locally in Docker
+trivy image IMG  # scan a container image for vulnerabilities
 nix run .#vm     # boot the config in a throwaway QEMU VM to try changes safely
 nix fmt          # format all .nix files
 ```

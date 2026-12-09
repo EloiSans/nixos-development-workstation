@@ -30,6 +30,7 @@
     lazydocker
     dive # inspect image layers
     hadolint # Dockerfile linter
+    trivy # vulnerability scanner: images, filesystems, IaC, SBOMs
     ctop
     kubectl
     kubernetes-helm
